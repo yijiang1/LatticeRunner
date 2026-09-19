@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Atom Studio · Lattice Runner</title>
+<style>
+:root{font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#e9f5fb;background:#07121b}
+*{box-sizing:border-box}body{margin:0}button,input,select{font:inherit}button{border:1px solid #4b7082;background:#163346;color:#e9f5fb;border-radius:7px;padding:8px 11px;cursor:pointer}button:hover{background:#24506a}button:disabled{opacity:.45;cursor:not-allowed}.primary{background:#0c8a9b;border-color:#3cc4cf;color:#fff}.danger{border-color:#945b59;color:#ffd1ce}input,select{background:#0c202e;color:#e9f5fb;border:1px solid #3b5b6c;border-radius:6px;padding:7px;min-width:0}input[type=number]{width:94px}input[type=text]{width:100%}label{display:flex;flex-direction:column;gap:5px;font-size:12px;color:#9fc2d3}.check{flex-direction:row;align-items:center;gap:7px}h1,h2,h3,p{margin:0}h1{font-size:21px}h2{font-size:15px;margin-bottom:12px}p{line-height:1.4;color:#9fc2d3}.top{padding:15px 20px;border-bottom:1px solid #244657;display:flex;justify-content:space-between;align-items:center;gap:20px}.top small{color:#73a5bb}.layout{display:grid;grid-template-columns:minmax(340px,390px) minmax(0,1fr) minmax(290px,340px);height:calc(100vh - 69px)}aside,.right{overflow:auto;padding:17px;border-right:1px solid #244657}.right{border-right:0;border-left:1px solid #244657}.section{padding-bottom:19px;margin-bottom:19px;border-bottom:1px solid #244657}.fields{display:flex;flex-wrap:wrap;gap:10px;margin:11px 0}.fields>*{flex:1 1 105px}.actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:11px}.hint{font-size:12px;color:#88adbf;margin-top:8px}.warn{color:#ffd08e}.success{color:#8be2bd}.stage{overflow:auto;background:#02080d;padding:20px;position:relative}.stage-inner{display:inline-block;min-width:100%;min-height:100%;text-align:center}.stage canvas{image-rendering:auto;display:block;margin:auto;border:1px solid #365b69;cursor:crosshair;background:#091823}.stage-head{position:sticky;top:-20px;z-index:3;background:#071923e8;border:1px solid #315163;border-radius:7px;margin:0 0 14px;padding:8px 12px;text-align:left;font-size:12px;color:#c4e6f0}.list{height:290px;overflow:auto;border:1px solid #294959;border-radius:7px;margin-top:12px}.row{display:grid;grid-template-columns:65px 1fr 75px;gap:6px;width:100%;padding:7px 9px;border:0;border-bottom:1px solid #233f4e;border-radius:0;background:transparent;text-align:left;font-size:12px}.row:hover,.row.active{background:#244b5e}.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:7px}.review{background:#ffb056}.accept{background:#4dde9b}.reject{background:#80919b}.stat{font-size:13px;margin:8px 0;color:#d3ecf3}.status{padding:9px 12px;min-height:40px;background:#102a39;border-top:1px solid #305366;font-size:13px}.pill{font-size:11px;border:1px solid #406074;border-radius:30px;padding:3px 8px;color:#acd1de}.inline{display:flex;align-items:center;gap:8px}.inline label{flex:1}#pointDetails{display:none}#pointDetails.visible{display:block}.muted{opacity:.65}@media(max-width:1050px){.layout{grid-template-columns:300px minmax(0,1fr)}.right{grid-column:1/-1;height:auto;border-top:1px solid #244657}.layout{height:auto}.stage{min-height:580px}}@media(max-width:650px){.layout{display:block}.stage{min-height:420px;max-height:65vh}.top{flex-wrap:wrap}}
+</style>
+</head>
+<body>
+<div class="top"><div><h1>Atom Studio</h1><small>Reconstruction → reviewed columns → playable level</small></div><a href="/game" target="_blank" rel="noopener"><button>Open game ↗</button></a></div>
+<div class="layout">
+<aside>
+  <div class="section"><h2>1 · Load reconstruction</h2>
+    <label>Image or TIFF stack<input id="file" type="file" accept=".tif,.tiff,.png,.jpg,.jpeg,.bmp,.webp"></label>
+    <div id="fileInfo" class="hint">Original scientific TIFF preferred; figure screenshots may omit faint columns.</div>
+    <div class="fields"><label>Slice (zero-based)<input id="slice" type="number" min="0" value="0"></label><label>Crop x0,y0,x1,y1<input id="crop" type="text" placeholder="optional"></label></div>
+    <div class="fields"><label>Complex contrast<select id="contrast"><option value="phase">Phase</option><option value="amplitude">Amplitude</option><option value="real">Real</option><option value="imaginary">Imaginary</option></select></label><label class="check"><input id="invert" type="checkbox"> Invert contrast</label></div>
+    <button id="selectImage">Show selected image</button><div class="hint">Changing the slice or crop clears the current fit.</div>
+  </div>
+  <div class="section"><h2>2 · Fit positions</h2>
+    <label>Extraction method<select id="method"></select></label><div id="methodDetail" class="hint"></div>
+    <div class="fields"><label>Spacing px<input id="spacing" type="number" min="4" step="0.5" placeholder="auto"></label><label>Bright threshold<input id="bright" type="number" min="0.2" max="20" step="0.1" value="3.2"></label></div>
+    <div class="fields"><label>Weak threshold<input id="weak" type="number" min="0.2" max="20" step="0.1" value="2.0"></label><label>Atomap mask px<input id="mask" type="number" min="0" step="0.5" placeholder="auto"></label></div>
+    <button id="fit" class="primary">Run fit</button><div class="hint">Fitting replaces the current overlay. Every result starts unreviewed.</div>
+  </div>
+  <div class="section"><h2>3 · Review</h2>
+    <div id="counts" class="stat">No positions yet</div><p class="hint">Click a ring to edit it. Drag to move. Shift-click the image to add a missed column. Reject false peaks. Green = accepted, amber = review, gray = rejected.</p>
+    <div class="actions"><button id="acceptAll">Accept all*</button><button id="rejectAll">Reject all</button></div>
+    <div class="hint warn">*Bulk accept is for already inspected fields, not proof of completeness.</div>
+    <div class="fields"><label>List filter<select id="filter"><option value="all">All</option><option value="review">Needs review</option><option value="accept">Accepted</option><option value="reject">Rejected</option></select></label><label>Overlay zoom<select id="zoom"><option value="0.5">50%</option><option value="0.75">75%</option><option value="1" selected>100%</option><option value="1.5">150%</option><option value="2">200%</option><option value="3">300%</option></select></label></div>
+    <div id="pointList" class="list"></div>
+  </div>
+</aside>
+<main class="stage"><div class="stage-inner"><div class="stage-head" id="stageInfo">Upload an image to begin.</div><canvas id="canvas" width="640" height="440"></canvas></div></main>
+<div class="right">
+  <div class="section"><h2>Selected column</h2><div id="noneSelected" class="hint">Click a circle or Shift-click to place one.</div>
+    <div id="pointDetails"><div class="stat" id="pointId"></div><div class="fields"><label>X px<input id="pointX" type="number" step="0.01"></label><label>Y px<input id="pointY" type="number" step="0.01"></label></div>
+      <div class="fields"><label>Element<select id="element"><option value="">Choose…</option></select></label><label>Status<select id="pointStatus"><option value="review">Review</option><option value="accept">Accept</option><option value="reject">Reject</option></select></label></div>
+      <label>Note<input id="pointNote" type="text" placeholder="Why this site is accepted / uncertain"></label>
+      <div class="actions"><button id="applyPoint">Save column</button><button id="rejectPoint" class="danger">Reject</button></div>
+    </div>
+  </div>
+  <div class="section"><h2>Bulk element assignment</h2><div class="fields"><label>Element<select id="bulkElement"><option value="">Choose…</option></select></label><label>Apply to<select id="bulkScope"><option value="accept">Accepted</option><option value="all">All non-rejected</option></select></label></div><button id="applyElement">Assign element</button><p class="hint">Brightness alone does not determine chemical identity. Use the paper's structural model.</p></div>
+  <div class="section"><h2>4 · Add level to game</h2><label>Level name<input id="levelName" type="text" maxlength="80" placeholder="e.g. NaNbO₃ interface — reviewed"></label>
+    <div class="fields"><label>Pixels per game unit<input id="gameScale" type="number" min="2" max="1000" step="0.5" placeholder="fit spacing"></label></div>
+    <p class="hint">Measured coordinates are translated to the crop origin and uniformly scaled. No atom is invented or snapped to a lattice. Check playability in the game afterwards.</p>
+    <div class="actions"><button id="publish" class="primary">Add reviewed level</button></div><div id="published" class="hint"></div>
+  </div>
+  <div class="section"><h2>Installed imports</h2><div id="levels" class="hint">No imported levels yet.</div></div>
+  <div id="status" class="status" role="status">Ready. Local-only server; source images are not uploaded to a cloud service.</div>
+</div>
+</div>
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const state = {image:null, width:0, height:0, points:[], selected:null, methods:[], fit:null, source:null, drag:false, counter:0};
+  const canvas=$('canvas'), ctx=canvas.getContext('2d');
+  const status=(message,bad=false)=>{$('status').textContent=message;$('status').style.color=bad?'#ffb2a9':'#b8e8cf'};
+  const api=async(path,body,raw=false)=>{const options=body===undefined?{}:{method:'POST',body:raw?body:JSON.stringify(body),headers:raw?{}:{'Content-Type':'application/json'}};const response=await fetch(path,options);const data=await response.json();if(!response.ok)throw Error(data.error||response.statusText);return data};
+  const round=x=>Math.round(x*100)/100;
+  function draw(){
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    if(state.image)ctx.drawImage(state.image,0,0);else{ctx.fillStyle='#0d2230';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.fillStyle='#79a6ba';ctx.textAlign='center';ctx.fillText('Upload a reconstruction to begin',canvas.width/2,canvas.height/2)}
+    const zoom=Number($('zoom').value);canvas.style.width=`${canvas.width*zoom}px`;canvas.style.height=`${canvas.height*zoom}px`;
+    for(const p of state.points){if(p.status==='reject'&&$('filter').value!=='reject'&&$('filter').value!=='all')continue;ctx.beginPath();ctx.arc(p.x,p.y,p.id===state.selected?5:3.3,0,Math.PI*2);ctx.lineWidth=p.id===state.selected?2.2:1.1;ctx.strokeStyle=p.status==='accept'?'#44ed9a':p.status==='reject'?'#8897a2':'#ffb35b';ctx.stroke();if(p.id===state.selected){ctx.beginPath();ctx.arc(p.x,p.y,8,0,Math.PI*2);ctx.strokeStyle='#fff';ctx.lineWidth=1;ctx.stroke()}}
+  }
+  function counts(){let a=0,r=0,x=0;for(const p of state.points){if(p.status==='accept')a++;else if(p.status==='reject')x++;else r++}$('counts').textContent=`${state.points.length} candidates · ${a} accepted · ${r} review · ${x} rejected`;return{a,r,x}}
+  function selected(){return state.points.find(p=>p.id===state.selected)}
+  function details(){const p=selected();$('pointDetails').classList.toggle('visible',!!p);$('noneSelected').style.display=p?'none':'block';if(!p)return;$('pointId').textContent=`${p.id} · ${p.pass||'manual'} · response ${round(Number(p.response)||0)}`;$('pointX').value=round(p.x);$('pointY').value=round(p.y);$('element').value=p.element||'';$('pointStatus').value=p.status;$('pointNote').value=p.note||''}
+  function list(){counts();const filter=$('filter').value;const matches=state.points.filter(p=>filter==='all'||p.status===filter);$('pointList').replaceChildren();for(const p of matches.slice(0,500)){const row=document.createElement('button');row.className='row'+(p.id===state.selected?' active':'');const id=document.createElement('span');id.textContent=p.id;const mid=document.createElement('span');mid.textContent=`${round(p.x)}, ${round(p.y)} · ${p.element||'unassigned'}`;const end=document.createElement('span');end.innerHTML=`<span class="dot ${p.status}"></span>${p.status}`;row.append(id,mid,end);row.onclick=()=>{state.selected=p.id;details();list();draw()};$('pointList').append(row)}if(matches.length>500){const more=document.createElement('p');more.className='hint';more.textContent=`Showing 500 of ${matches.length}. Select other sites on the image.`;$('pointList').append(more)}}
+  function refresh(){details();list();draw()}
+  function coords(event){const rect=canvas.getBoundingClientRect();return{x:(event.clientX-rect.left)*canvas.width/rect.width,y:(event.clientY-rect.top)*canvas.height/rect.height}}
+  function nearest(x,y){let best=null,d=Infinity;for(const p of state.points){const q=Math.hypot(p.x-x,p.y-y);if(q<d){d=q;best=p}}return d<=9/Number($('zoom').value)?best:null}
+  canvas.addEventListener('pointerdown',event=>{if(!state.image)return;const{x,y}=coords(event);if(event.shiftKey){const p={id:`m${String(++state.counter).padStart(5,'0')}`,x:round(x),y:round(y),response:0.5,pass:'manual',status:'review',element:'',note:''};state.points.push(p);state.selected=p.id;refresh();return}const p=nearest(x,y);state.selected=p?.id||null;state.drag=!!p;canvas.setPointerCapture(event.pointerId);refresh()});
+  canvas.addEventListener('pointermove',event=>{if(!state.drag)return;const p=selected();if(!p)return;const{x,y}=coords(event);p.x=round(Math.max(0,Math.min(state.width-.01,x)));p.y=round(Math.max(0,Math.min(state.height-.01,y)));details();draw()});
+  canvas.addEventListener('pointerup',()=>{state.drag=false;list()});
+  $('zoom').onchange=draw;$('filter').onchange=list;
+  $('applyPoint').onclick=()=>{const p=selected();if(!p)return;const x=Number($('pointX').value),y=Number($('pointY').value);if(!Number.isFinite(x)||!Number.isFinite(y)||x<0||y<0||x>=state.width||y>=state.height){status('Column coordinates must lie in the image.',true);return}p.x=x;p.y=y;p.element=$('element').value;p.status=$('pointStatus').value;p.note=$('pointNote').value;refresh();status('Column updated.')};
+  $('rejectPoint').onclick=()=>{const p=selected();if(p){p.status='reject';refresh()}};
+  $('acceptAll').onclick=()=>{if(!state.points.length)return;if(!confirm('Accept every candidate? Inspect the full overlay first; this does not prove completeness.'))return;for(const p of state.points)if(p.status==='review')p.status='accept';refresh()};
+  $('rejectAll').onclick=()=>{if(!state.points.length)return;if(!confirm('Reject every candidate?'))return;for(const p of state.points)p.status='reject';refresh()};
+  $('applyElement').onclick=()=>{const element=$('bulkElement').value;if(!element){status('Choose an element first.',true);return}const scope=$('bulkScope').value;for(const p of state.points)if(scope==='all'?p.status!=='reject':p.status==='accept')p.element=element;refresh();status(`Assigned ${element}; verify chemical identity against the paper.`)};
+  async function loadPreview(){const image=new Image();image.src='/api/preview?t='+Date.now();await image.decode();state.image=image;state.width=image.naturalWidth;state.height=image.naturalHeight;canvas.width=state.width;canvas.height=state.height;draw()}
+  $('file').onchange=async()=>{const file=$('file').files[0];if(!file)return;try{status('Loading reconstruction…');const info=await api('/api/upload?filename='+encodeURIComponent(file.name),file,true);state.source=info;$('slice').max=info.slices-1;$('slice').value=0;$('fileInfo').textContent=`${info.filename} · shape ${info.shape.join('×')} · ${info.slices} slice(s) · SHA-256 ${info.sha256.slice(0,12)}…`;status('Image loaded. Select a slice/crop, then show it.')}catch(e){status(e.message,true)}};
+  $('selectImage').onclick=async()=>{try{status('Preparing image…');const choice={slice:Number($('slice').value),crop:$('crop').value,contrast:$('contrast').value,invert:$('invert').checked};const info=await api('/api/select',choice);state.points=[];state.selected=null;state.fit=null;await loadPreview();$('stageInfo').textContent=`${info.width} × ${info.height} px · source crop ${info.provenance.crop_xyxy.join(',')} · Shift-click to add a column`;$('gameScale').value='';refresh();status('Image ready. Choose a fit method.')}catch(e){status(e.message,true)}};
+  async function getMethods(){const result=await api('/api/methods');state.methods=result.methods;for(const method of result.methods){const opt=document.createElement('option');opt.value=method.id;opt.textContent=method.name+(method.available?'':' (not installed)');opt.disabled=!method.available;$('method').append(opt)}$('method').value='two_pass';for(const element of result.elements){for(const id of ['element','bulkElement']){const opt=document.createElement('option');opt.value=element;opt.textContent=element;$(id).append(opt)}}$('method').onchange=()=>{const m=state.methods.find(x=>x.id===$('method').value);$('methodDetail').textContent=m?.detail||''};$('method').onchange()}
+  $('fit').onclick=async()=>{if(!state.image){status('Select an image first.',true);return}if(state.points.length&&!confirm('Run a new fit and replace all current edits?'))return;try{status('Fitting candidates…');$('fit').disabled=true;const params={method:$('method').value,spacing:$('spacing').value,bright_threshold:Number($('bright').value),weak_threshold:Number($('weak').value),atomap_mask:$('mask').value};const result=await api('/api/fit',params);state.points=result.points;state.selected=null;state.fit=result.summary;state.counter=0;if(!$('gameScale').value)$('gameScale').value=round(result.summary.spacing_px);refresh();status(`${result.summary.count} unreviewed candidates from ${result.summary.method}. Inspect the image and residual evidence before publishing.`)}catch(e){status(e.message,true)}finally{$('fit').disabled=false}};
+  $('publish').onclick=async()=>{const c=counts();if(!state.image){status('Select an image first.',true);return}if(c.r){status(`${c.r} candidates still need accept/reject review.`,true);return}if(c.a<10){status('Accept at least 10 measured columns.',true);return}if(!confirm(`Add ${c.a} accepted columns as a new game level? The game data file will be updated.`))return;try{status('Adding reviewed level…');const result=await api('/api/publish',{name:$('levelName').value,px_per_unit:Number($('gameScale').value),points:state.points,fit:state.fit});$('published').innerHTML='';const link=document.createElement('a');link.href=result.game_url;link.target='_blank';link.rel='noopener';link.textContent=`Added ${result.count} columns. Open game ↗`;$('published').append(link);await getLevels();status('Level added. Reload any already-open game tab to see it.')}catch(e){status(e.message,true)}};
+  async function getLevels(){const levels=await api('/api/levels');$('levels').replaceChildren();if(!levels.length){$('levels').textContent='No imported levels yet.';return}for(const level of levels){const p=document.createElement('p');p.textContent=`${level.name} · ${level.count} columns`;$('levels').append(p)}}
+  getMethods().then(getLevels).catch(e=>status(e.message,true));draw();
+})();
+</script>
+</body>
+</html>

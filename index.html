@@ -929,6 +929,7 @@
   </div>
 </div>
 
+<script src="data/imported_levels.js"></script>
 <script>
 (function () {
   "use strict";
@@ -1035,7 +1036,7 @@
   // wider, and — once damaged — flicker out of solidity faster too. It is
   // also what sets each column's dose tolerance, so this one table is
   // responsible for most of how a sample feels to run across.
-  const ATOMIC_MASS = { C: 12.011, N: 14.007, O: 15.999, Si: 28.085, Se: 78.971, Sc: 44.956, W: 183.84, Au: 196.97, Pr: 140.91 };
+  const ATOMIC_MASS = { C: 12.011, N: 14.007, O: 15.999, Na: 22.990, Si: 28.085, Se: 78.971, Sc: 44.956, Nb: 92.906, Dy: 162.50, W: 183.84, Au: 196.97, Pr: 140.91 };
   const REF_MASS = ATOMIC_MASS.C;
   function vibrationFactor(element) {
     return Math.sqrt(REF_MASS / (ATOMIC_MASS[element] || REF_MASS));
@@ -1053,9 +1054,12 @@
     C:  { core: "#eaf9ff", mid: "#5ec2ec", edge: "#0e3a54", rim: "#8ff0ff", glow: "90,212,255",  z: 1.00 },
     N:  { core: "#f5ecff", mid: "#a488f2", edge: "#2a1a5e", rim: "#cbb2ff", glow: "168,136,242", z: 1.15 },
     O:  { core: "#fff1de", mid: "#f2a05c", edge: "#5f2a10", rim: "#ffd0a0", glow: "242,160,92",  z: 1.30 },
+    Na: { core: "#f4f8ff", mid: "#91b7ed", edge: "#223d69", rim: "#c5ddff", glow: "145,183,237", z: 1.25 },
     Si: { core: "#eafff8", mid: "#73d7ba", edge: "#12453d", rim: "#b4ffe4", glow: "115,215,186", z: 1.45 },
     Se: { core: "#ecfff8", mid: "#5bc9aa", edge: "#123f39", rim: "#a5f3d8", glow: "91,201,170",  z: 1.70 },
     Sc: { core: "#eefaff", mid: "#6fc9d8", edge: "#10404c", rim: "#a9edf6", glow: "111,201,216", z: 1.12 },
+    Nb: { core: "#fff6ef", mid: "#e7a57b", edge: "#58301e", rim: "#ffd0ad", glow: "231,165,123", z: 2.05 },
+    Dy: { core: "#fff4ff", mid: "#cf9fe7", edge: "#4a2857", rim: "#efd0ff", glow: "207,159,231", z: 2.35 },
     W:  { core: "#fff8dd", mid: "#f0bd58", edge: "#573407", rim: "#ffe8a3", glow: "240,189,88",  z: 2.55 },
     Au: { core: "#fffbe6", mid: "#ffd05a", edge: "#5f3a04", rim: "#fff2b0", glow: "255,208,90",  z: 2.60 },
     Pr: { core: "#fbf3ff", mid: "#b79ae8", edge: "#2b1c52", rim: "#dcc8ff", glow: "183,154,232", z: 2.40 },
@@ -1421,6 +1425,64 @@
     return atoms;
   }
 
+  // Fig. 5b of Harikrishnan KP et al. (2025) shows a NaNbO3 film over a
+  // DyScO3 substrate, imaged along the substrate [1-10]O direction. The
+  // supplied 22-slice phase stack confirms the two projected column
+  // textures. This game layout rotates the interface into the run direction
+  // and expands the interfacial transition; coordinates are illustrative,
+  // not atom positions fitted from the TIFF. The physical observation is
+  // the change from split, anti-phase O contrast in DyScO3 to single,
+  // in-phase O contrast in NaNbO3 over roughly ten pseudo-cubic cells.
+  function niobateInterface() {
+    const atoms = [];
+    const cols = 26, rows = 6, boundary = 7;
+    for (let row = 0; row < rows; row++) {
+      const offset = row % 2 ? 0.16 : 0;
+      for (let col = 0; col < cols; col++) {
+        const substrate = col < boundary;
+        const element = substrate ? (row % 2 ? "Sc" : "Dy") : (row % 2 ? "Nb" : "Na");
+        const atom = {
+          x: col + offset,
+          y: row + 0.035 * Math.sin(col * 0.7 + row),
+          element,
+          intensity: substrate ? (element === "Dy" ? 0.94 : 0.72) :
+            (element === "Nb" ? 0.91 : 0.58),
+          r: element === "Dy" || element === "Nb" ? 16 : 13,
+          platformWidth: element === "Dy" || element === "Nb" ? 47 : 40,
+          wobble: false,
+        };
+        if (row === 0 && col === 2) {
+          atom.dopant = true;
+          atom.dopantDef = { symbol: "Dy", r: 16,
+            fact: "DyScO3 is the substrate below the film in Fig. 5b. Its projected oxygen columns appear split, the signature of anti-phase octahedral rotations along this viewing direction." };
+        }
+        if (row === 1 && col === 16) {
+          atom.dopant = true;
+          atom.dopantDef = { symbol: "Nb", r: 16,
+            fact: "NaNbO3 is the ferroelectric film. Far from the interface its oxygen contrast becomes single-column and in-phase, while oxygen displacement dominates the polarization." };
+        }
+        atoms.push(atom);
+
+        // Half-cell oxygen sites are sampled on alternating links to keep
+        // separate, playable columns. A decaying split is a visual proxy
+        // for the measured oxygen ellipticity, not a vacancy pattern.
+        if (col >= cols - 1 || col % 2) continue;
+        const distanceIntoFilm = Math.max(0, col - boundary + 1);
+        const split = col < boundary ? 0.14 :
+          0.14 * Math.max(0, 1 - distanceIntoFilm / 10);
+        const oy = row + (row % 2 ? -0.06 : 0.06);
+        atoms.push({
+          x: col + offset + 0.5, y: oy,
+          element: "O", intensity: 0.42, r: 7,
+          platformWidth: 29, wobble: false,
+          // A split projected column remains one gameplay foothold.
+          splitO: split >= 0.045 ? split : 0,
+        });
+      }
+    }
+    return atoms;
+  }
+
   const SAMPLES = [
     {
       id: "graphene",
@@ -1454,7 +1516,29 @@
       spawn: 3,
       build: zeolite,
     },
+    {
+      id: "niobate",
+      name: "NaNbO₃ / DyScO₃ interface",
+      tag: "Fig. 5b-inspired · Na / Nb / Dy / Sc / O",
+      blurb: "Cross from split-oxygen substrate columns into the in-phase film. Based on <a class=\"paper\" href=\"https://doi.org/10.1038/s41563-025-02205-x\" target=\"_blank\" rel=\"noopener noreferrer\">Harikrishnan KP et al. (2025)</a>; the interface is rotated for play.",
+      spawn: 0,
+      build: niobateInterface,
+    },
   ];
+
+  // Atom Studio writes reviewed levels into a separate data file, so importing
+  // a specimen does not rewrite the game or silently relabel image peaks.
+  for (const entry of (window.LATTICE_IMPORTED_LEVELS || [])) {
+    if (!entry || !Array.isArray(entry.atoms) || !entry.atoms.length) continue;
+    SAMPLES.push({
+      id: entry.id, name: entry.name, tag: entry.tag,
+      blurb: entry.blurb, spawn: entry.spawn,
+      build: () => entry.atoms.map(a => ({
+        x: a.x, y: a.y, element: a.element, intensity: a.intensity,
+        wobble: false,
+      })),
+    });
+  }
 
   // ---------------------------------------------------------------------
   // Dose. The probe is a focused cone of electrons, and it deposits dose
@@ -2143,6 +2227,7 @@
       y: a.y * WORLD_SCALE_Y + 120,
       r,
       platformWidth: a.platformWidth,
+      splitO: a.splitO || 0,
       element: a.element,
       intensity: a.intensity,
       dopant: a.dopant,
@@ -3032,6 +3117,7 @@
       "sample-scandate": `<circle cx="12" cy="13" r="6" fill="currentColor" opacity=".9"/><circle cx="36" cy="13" r="6" fill="currentColor" opacity=".9"/><circle cx="12" cy="36" r="6" fill="currentColor" opacity=".9"/><circle cx="36" cy="36" r="6" fill="currentColor" opacity=".9"/><circle cx="24" cy="24" r="3" fill="#7dffc4" stroke="none"/><path d="M17 17l5 5m9-5-5 5m-9 9 5-5m9 5-5-5" opacity=".55"/>`,
       "sample-mepedf": `<path d="M7 13c8-6 16 5 24 0s10 1 10 1M7 25c8-6 16 5 24 0s10 1 10 1M7 37c8-6 16 5 24 0s10 1 10 1"/><circle cx="14" cy="9" r="3" fill="currentColor"/><circle cx="25" cy="17" r="2" fill="#7dffc4" stroke="none"/><circle cx="15" cy="30" r="2" fill="#7dffc4" stroke="none"/><circle cx="34" cy="33" r="3" fill="currentColor"/>`,
       "sample-zeolite": `<path d="M7 11h12l5 8 5-8h12M7 37h12l5-8 5 8h12M7 11v26m34-26v26M19 11l-4 10 4 16m10-26 4 10-4 16"/><circle cx="24" cy="19" r="2" fill="#7dffc4" stroke="none"/><circle cx="24" cy="29" r="2" fill="#7dffc4" stroke="none"/>`,
+      "sample-niobate": `<path d="M7 8v32m8-32v32m10-32v32m8-32v32m8-32v32M6 24h36"/><circle cx="11" cy="13" r="4" fill="currentColor"/><circle cx="20" cy="13" r="2" fill="#f2a05c" stroke="none"/><circle cx="29" cy="13" r="3" fill="currentColor"/><circle cx="37" cy="13" r="2" fill="#f2a05c" stroke="none"/>`,
       "sample-custom": `<path d="M8 8h12v12H8zm20 0h12v12H28zM8 28h12v12H8z"/><path d="M28 34h12m-6-6v12"/>`,
       "sample-add": `<path d="M9 9h12v12H9zm18 0h12v12H27zM9 27h12v12H9z"/><path d="M27 33h12m-6-6v12"/>`,
       "default": `<circle cx="24" cy="24" r="13"/><circle cx="24" cy="24" r="4" fill="currentColor" stroke="none"/><path d="M24 5v6M24 37v6M5 24h6M37 24h6"/>`,
@@ -3068,7 +3154,11 @@
   function renderSamples() {
     samplePick.innerHTML = "";
     for (const sample of SAMPLES) {
-      const b = scardEl(sample.id === SAMPLE.id, sample.name, sample.tag, sample.blurb, `sample-${sample.id}`);
+      const imported = sample.id.startsWith("import-");
+      const b = scardEl(sample.id === SAMPLE.id,
+        imported ? esc(sample.name) : sample.name,
+        imported ? esc(sample.tag) : sample.tag,
+        imported ? esc(sample.blurb) : sample.blurb, `sample-${sample.id}`);
       b.addEventListener("click", () => {
         if (sample.id === SAMPLE.id) return;
         loadSample(sample.id);
@@ -3852,15 +3942,21 @@
       const art = ELEMENT_ART[a.element] || ELEMENT_ART.C;
       const rad = (a.dopant ? a.r * 2.9 : a.r * 2.2) * S;
       const peak = Math.min(1, (0.34 + a.intensity * 0.56) * Math.min(1.35, art.z));
-      const g = f.createRadialGradient(a.x * S, a.y * S, 0, a.x * S, a.y * S, rad);
-      g.addColorStop(0, `rgba(255,255,255,${peak})`);
-      g.addColorStop(0.26, `rgba(255,255,255,${peak * 0.58})`);
-      g.addColorStop(0.58, `rgba(255,255,255,${peak * 0.17})`);
-      g.addColorStop(1, "rgba(255,255,255,0)");
-      f.fillStyle = g;
-      f.beginPath();
-      f.arc(a.x * S, a.y * S, rad, 0, TAU);
-      f.fill();
+      const lobes = a.splitO ? [-a.splitO, a.splitO] : [0];
+      for (const lobe of lobes) {
+        const px = (a.x + lobe * WORLD_SCALE_X) * S;
+        const py = (a.y + lobe * WORLD_SCALE_Y * 0.35) * S;
+        const amp = a.splitO ? peak * 0.65 : peak;
+        const g = f.createRadialGradient(px, py, 0, px, py, rad);
+        g.addColorStop(0, `rgba(255,255,255,${amp})`);
+        g.addColorStop(0.26, `rgba(255,255,255,${amp * 0.58})`);
+        g.addColorStop(0.58, `rgba(255,255,255,${amp * 0.17})`);
+        g.addColorStop(1, "rgba(255,255,255,0)");
+        f.fillStyle = g;
+        f.beginPath();
+        f.arc(px, py, rad, 0, TAU);
+        f.fill();
+      }
     }
 
     if (SAMPLE.id === "zeolite") {
@@ -4362,6 +4458,17 @@
 
       const sp = atomSprite(art, r);
       ctx.drawImage(sp.canvas, a.x - sp.off, ay - sp.off);
+      if (a.splitO) {
+        // Two cores inside one O site distinguish projected anti-phase
+        // doublets without adding nearly coincident collision platforms.
+        const dx = Math.min(r * 0.6, a.splitO * WORLD_SCALE_X * 0.45);
+        ctx.fillStyle = rgba(art.core, 0.9);
+        for (const sign of [-1, 1]) {
+          ctx.beginPath();
+          ctx.arc(a.x + sign * dx, ay + sign * dx * 0.35, 2.2, 0, TAU);
+          ctx.fill();
+        }
+      }
 
       // the standable surface. The collision box top sits at r*0.45 above
       // centre, which is not where the eye expects it on a sphere — so the

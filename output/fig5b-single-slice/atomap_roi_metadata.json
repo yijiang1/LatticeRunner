@@ -1,0 +1,26 @@
+{
+  "source": "Fig_5b_phase_stack.tiff",
+  "slice_index_zero_based": 11,
+  "roi_xyxy_source_pixels": [
+    700,
+    100,
+    1150,
+    550
+  ],
+  "labels": "lattice-geometry groups, not verified chemical assignments",
+  "status": "provisional heuristic; review every uncertain site and inspect residual",
+  "counts": {
+    "cation": {
+      "provisional_fit": 194,
+      "review": 0
+    },
+    "center": {
+      "provisional_fit": 194,
+      "review": 2
+    },
+    "edge": {
+      "provisional_fit": 277,
+      "review": 113
+    }
+  }
+}

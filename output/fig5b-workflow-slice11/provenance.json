@@ -1,0 +1,26 @@
+{
+  "source": "Fig_5b_phase_stack.tiff",
+  "paper_doi": "10.1038/s41563-025-02205-x",
+  "figure": "5b",
+  "projection": null,
+  "pixel_size": null,
+  "contrast_type": "phase",
+  "slice_zero_based": 11,
+  "source_shape_yx": [
+    1173,
+    1173
+  ],
+  "crop_xyxy_source_px": [
+    700,
+    100,
+    1150,
+    550
+  ],
+  "contrast_inverted": false,
+  "estimated_spacing_px": 42.0,
+  "candidate_counts": {
+    "bright": 216,
+    "residual": 347
+  },
+  "warning": "All rows are unreviewed candidates; neither completeness nor element identity is automatic."
+}

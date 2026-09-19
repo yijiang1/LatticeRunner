@@ -1,0 +1,17 @@
+{
+  "source": "Fig_5b_phase_stack.tiff",
+  "stack_shape_IYX": [
+    22,
+    1173,
+    1173
+  ],
+  "fit_image": "arithmetic mean of all 22 slices, robustly intensity-scaled",
+  "coordinate_convention": "upper-left origin, x right, y down; subpixel source pixels",
+  "fitted_bright_peaks": 983,
+  "faint_candidate_peaks": 1234,
+  "estimated_peak_spacing_px": 42.0,
+  "threshold_sigma": 3.2,
+  "faint_detection": "smaller-scale 1.0-sigma candidate fit, matched within 3 px in both independent 11-slice means; excluded within 11 px of a bright peak",
+  "chemical_assignment": "none; faint sites are candidates, not validated oxygen-column or split-doublet fits",
+  "game_map": "illustrative and independent of this fit"
+}
