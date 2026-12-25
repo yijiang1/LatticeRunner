@@ -77,7 +77,7 @@ comprehension, and enjoyment with human playtests.
 
 The game opens on a title screen and **Enter** plays it; there is nothing to read first. The opening level teaches on the ground, with a few words written beside the thing they are about. A six-page **field guide** (you are the beam, staying close, breaking what you see, blanking, falling, solving) is one key away from anywhere with **?**, each page a moving picture of the mechanic made from the game's own pieces.
 
-It also runs inside the [PtychoHub](https://ptychohub.com) Kids section, which fetches this repo's `index.html` through an authenticated proxy route. While this repo is private that card is contributor-only and the route is session-gated, so the game isn't reachable by the public. Making the repo public is the switch that ships it.
+It also runs inside the [PtychoHub](https://ptychohub.com) Kids section, which fetches this repo's `index.html` through an authenticated proxy route. The game is open to everyone there, although this repo is private; only the shared score board needs a contributor sign-in.
 
 ## The control page
 

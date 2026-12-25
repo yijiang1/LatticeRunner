@@ -3218,7 +3218,7 @@
         // the player may have switched view while it was in flight
         if (logSource !== "global" || logRigView !== view || SAMPLE.id !== sample || MODE.id !== mode) return;
         put(logEmpty, "");
-        if (!data) { put(logEmpty, "The shared board could not be reached. Your own logbook still works."); return; }
+        if (!data) { put(logEmpty, "The shared board needs a PtychoHub sign-in, or could not be reached. Your own logbook still works."); return; }
         if (!data.rows || !data.rows.length) { put(logEmpty, "Nobody is on this board yet. " + B.entry); return; }
         logBoard.innerHTML = "";
         data.rows.forEach((r, i) => logRow(B, r.entry, i + 1, r.you, r.name));

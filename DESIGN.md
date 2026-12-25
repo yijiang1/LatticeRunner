@@ -1,6 +1,6 @@
 # Lattice Runner — Game Design Document
 
-**Status:** single-file prototype at [`index.html`](index.html) — open directly in a browser, no build step. Served into the PtychoHub Kids section through a proxy route, the same way [TheBrilliantFacility](https://github.com/yijiang1/TheBrilliantFacility) and [GravityQuest](https://github.com/yijiang1/GravityQuest) are — except this repo is private for now, so that route uses the authenticated GitHub Contents API and is session-gated, and the card is contributor-only. Pushing to `main` updates the game for contributors; making the repo public is what ships it to everyone.
+**Status:** single-file prototype at [`index.html`](index.html) — open directly in a browser, no build step. Served into the PtychoHub Kids section through a proxy route, the same way [TheBrilliantFacility](https://github.com/yijiang1/TheBrilliantFacility) and [GravityQuest](https://github.com/yijiang1/GravityQuest) are — except this repo is private for now, so that route uses the authenticated GitHub Contents API. The game is open to everyone and the shared board needs a contributor session. Pushing to `main` updates it for everybody.
 
 ## Concept
 
@@ -789,8 +789,8 @@ rewrite of it — an entry already carries everything a server row would.
 
 ### The shared board (built)
 
-Inside PtychoHub the game is served same-origin from `/api/games/lattice-runner`
-behind `requireSession`, so the board is one route over:
+Inside PtychoHub the game is served same-origin from `/api/games/lattice-runner`,
+open to everyone, and the board is one route over, for signed-in contributors:
 `/api/games/lattice-runner/scores` (in the PtychoHub repo). `REMOTE` is set only
 when the page's path is exactly that, so opened from a file, a static host or a
 sandboxed frame every call returns null and the local logbook is all there is.
