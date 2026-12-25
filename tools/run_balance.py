@@ -33,7 +33,7 @@ CHROME_CANDIDATES = (
     "chromium",
     "chromium-browser",
 )
-UPGRADES = ("volt", "recon", "det", "blank", "fov", "cryo", "sparse", "scan", "piezo", "shift")
+UPGRADES = ("volt", "recon", "det", "blank", "fov", "cryo", "sparse", "auto", "scan", "piezo", "shift")
 
 
 def find_browser(explicit: str | None = None) -> str:
@@ -297,9 +297,14 @@ def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--runs", type=int, default=10, help="seeded runs per matrix cell")
     parser.add_argument("--seed", type=int, default=1337)
-    parser.add_argument("--samples", default="graphene,scandate,mepedf,zeolite,niobate")
+    parser.add_argument(
+        "--samples",
+        default="silicon,graphene,hbn,mos2,aucarbon,scandate,niobate,licoo2,zeolite,mepedf",
+    )
     parser.add_argument("--modes", default="session,sprint")
-    parser.add_argument("--profiles", default="novice,intermediate,expert")
+    # planner is the route-following practised player; the other three are
+    # reflex profiles with characteristic timing error
+    parser.add_argument("--profiles", default="novice,intermediate,expert,planner")
     parser.add_argument(
         "--rigs",
         default="stock,max",

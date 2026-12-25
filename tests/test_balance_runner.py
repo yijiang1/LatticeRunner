@@ -35,7 +35,7 @@ class BalanceRunnerTests(unittest.TestCase):
         self.assertTrue(rigs.startswith("stock,"))
         self.assertIn("volt3", rigs)
         self.assertIn("shift3", rigs)
-        self.assertEqual(len(rigs.split(",")), 11)
+        self.assertEqual(len(rigs.split(",")), 12)
 
     def test_recommendations_flag_dominant_upgrade(self):
         summary = summarize(

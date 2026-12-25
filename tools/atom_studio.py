@@ -114,6 +114,7 @@ def method_availability() -> list[dict]:
          "detail": "Search faint columns after conservative bright-core subtraction"},
     ]
     try:
+        import atomap.main  # Initializes Atomap modules before Sublattice import.
         import atomap.sublattice  # noqa: F401
         atomap_available = True
     except ImportError:
@@ -144,6 +145,7 @@ def fit_atoms(image: np.ndarray, params: dict) -> tuple[list[dict], dict]:
                  "response": float(p["response"]), "pass": p["pass"]} for p in candidates]
     elif method == "atomap":
         try:
+            import atomap.main  # Atomap 0.4.2 requires this import order.
             from atomap.sublattice import Sublattice
         except ImportError as exc:
             raise ValueError("Atomap is not installed in the Python environment running this GUI") from exc

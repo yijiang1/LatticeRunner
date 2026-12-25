@@ -2,7 +2,7 @@
 
 A 2D platformer about electron ptychography, where the thing you use to see is the thing that does the damage.
 
-You play a scanning probe crossing an atomic lattice. Atom columns are your platforms — but they start as dim, out-of-focus ghosts and only sharpen into solid ground once you linger nearby long enough, the way a real reconstruction is built up scan position by scan position. Behind a layer of fog sits the true reconstruction image, and every atom you resolve punches a hole in it. The reward is watching the picture emerge.
+You play a scanning probe crossing an atomic lattice. Atom columns are your platforms — but they start as dim, out-of-focus ghosts and only sharpen into solid ground once you linger nearby long enough, the way a real reconstruction is built up scan position by scan position. Every atom you resolve develops its own patch of the true reconstruction image, and the patches run together into one map as you go. The reward is watching the picture emerge.
 
 The catch is the central bargain of electron microscopy: **to see an atom you have to hit it with electrons, and the electrons knock it out.** Proximity is what resolves an atom and proximity is what destroys it — the same act, two consequences. You carry one specimen's worth of dose, and how much of the picture you get to see before the beam runs out is the score.
 
@@ -10,7 +10,9 @@ The orange arc around a column is a net gauge while the column is under the prob
 
 Knock-out is permanent. A column you overexpose collapses out of its site and does not come back, so the platform you were standing on can become the hole you fall through — and below the lattice there is only the detector.
 
-Falling isn't the end of the session, though. A real operator who loses the probe retracts the stage, re-inserts, and re-finds focus, and that costs beam time; so does this. You get put back on the nearest column still standing, twelve electrons lighter. The run only ends down there when there is nothing left to pay with.
+Falling isn't the end of the session, though. A real operator who loses the probe retracts the stage, re-inserts, and re-finds focus, and that costs beam time; so does this. You get put back on the nearest column still standing, twelve electrons lighter, with the footholds either side of it re-imaged so the first step back is solid. The run only ends down there when there is nothing left to pay with.
+
+A run waits for your first key before the beam or the clock start, and **Esc** (or **P**) pauses rather than abandons. Losing window focus pauses it too, because a beam left on while you are away still cooks the column under the probe.
 
 ## Play
 
@@ -73,28 +75,41 @@ The bots are regression instruments, not claims about human skill. Tune
 candidate numbers against their distributions, then validate movement feel,
 comprehension, and enjoyment with human playtests.
 
-A seven-page **field guide** opens the first time you load the game — the probe, resolving by dwelling, the dose-is-damage bargain, blanking, permanent knock-out, stage re-insertion, and the win bar, each as a ray-diagram of the mechanic rather than a wall of text. It's reachable afterwards from **Field guide** on the bench, or the **?** key from anywhere.
+The game opens on a title screen and **Enter** plays it; there is nothing to read first. The opening level teaches on the ground, with a few words written beside the thing they are about. A six-page **field guide** (you are the beam, staying close, breaking what you see, blanking, falling, solving) is one key away from anywhere with **?**, each page a moving picture of the mechanic made from the game's own pieces.
 
 It also runs inside the [PtychoHub](https://ptychohub.com) Kids section, which fetches this repo's `index.html` through an authenticated proxy route. While this repo is private that card is contributor-only and the route is session-gated, so the game isn't reachable by the public. Making the repo public is the switch that ships it.
 
-## The bench
+## The control page
 
-Between sessions you are on the **bench** — one page, not a dialog, holding
-everything you can decide: the scan report from the run you just finished, your
-**upgrades**, the **mode**, the **specimen**, and the **logbook**. A bar across
-the top names all five and jumps to any of them, and carries a count when there
-are upgrade picks waiting to be spent. **Esc** opens it from inside a run,
-abandoning the session.
+Between runs you are on the **control page**. The left side is the shelf: every
+sample as a card carrying the best picture you have recovered of it, today's
+field first and a slot for drawing your own last, with your **instrument** and
+the **logbook** underneath. The right side is whatever you have chosen: what it
+is made of and how much dose each element takes, the **mode**, its medals, the
+field notes you have found there, and **Begin**. When upgrades are waiting to be
+chosen, the bar across the top counts them and takes you there.
+
+A run ends on the **results**, set beside the picture you recovered: how much of
+it, what it cost, the medal, the bonus, where it lands in the logbook, any field
+notes, and the upgrade to choose. **R** plays again and **C** opens the control
+page. From inside a run **Esc** pauses, and **C** from there leaves it.
+
+Every menu works without a mouse. The arrow keys move, **Enter** presses, and a
+key printed on a button presses that button.
 
 ## Modes
 
-Three of them, picked on the bench — **Esc** opens it from inside a run. All three run the same simulation and the same physics; knock-out is permanent in every one of them, because that is the specimen rather than a difficulty setting. What changes is which resource is scarce, and that turns out to be enough to change what playing well means.
+Three of them, picked on the control page. All three run the same simulation and the same physics; knock-out is permanent in every one of them, because that is the specimen rather than a difficulty setting. What changes is which resource is scarce, and that turns out to be enough to change what playing well means.
 
 | Mode | Scarce | What it asks of you |
 |------|--------|---------------------|
 | **Dose-limited session** | 100 electrons, no clock | Route, blank, and spend the budget on picture instead of on re-alignment. Completed runs earn upgrades. |
 | **30-second acquisition** | 30 seconds, dose free | Stage drift limits the acquisition window. Blanking now costs you seconds and saves you nothing, so the whole skill is coverage per second — the exact inverse of a session. Completed runs also earn upgrades. |
-| **Open survey** | nothing | No clock, no budget, and the bar moves from 85% to every last column. Knock-out still bites, so the lattice can still be ruined; it just can't be hurried. **Enter** ends the run and prints the report. |
+| **Open survey** | nothing | No clock, no budget, and the bar moves from 85% to every last column. Knock-out still bites, so the lattice can still be ruined; it just can't be hurried. **Enter** ends the run and shows the results. |
+
+Every run is also dealt a **bonus** — find every field note, solve it with nothing knocked out, phase the whole lithium sublattice, phase 60% without a single re-insertion — so the same lattice is not the same run twice. Meeting it on a run that pays picks pays one more; on any other run it is just an extra goal. The moment it can no longer be met, it is crossed out.
+
+**Today's field** is a fresh field of view every day (UTC), the same for everyone who plays it: one of the seeded samples, laid out from that day's seed, with its own board.
 
 The sprint is the interesting one, because it inverts the lesson. In a session the beam is the resource and standing still is what costs you; in a sprint the clock is the resource and blanking is what costs you — but leaving the beam on while you loiter still destroys the columns you are about to want to stand on. Two opposite pressures, one dose model.
 
@@ -104,15 +119,31 @@ Dose-limited sessions and 30-second acquisitions feed the draft when played on a
 
 A session ends when the electrons run out or the reconstruction is solved — 85% of the lattice, which is where a real reconstruction stops being ambiguous — and then you draft. Three instruments are offered, you keep one, and it carries into every session after. How much of the picture you recovered decides how many picks you get: one always, two at 40%, three at 70%. Abandoning a run with **R** earns nothing.
 
-Picks settle on a completed dose-limited session or 30-second acquisition over a specimen that shipped with the game — see **Modes**. Every upgrade is a real technique for getting more picture out of fewer electrons — an 80 kV column that sits under carbon's knock-on threshold, GPU-accelerated live reconstruction, a direct electron detector, a fast blanker, wide-field scan coils, a cryo stage, sparse scanning. Three more buy handling rather than picture: a faster scan generator to slew the probe between positions, a piezo focal stage that steps further out of the specimen plane — which is what a jump is here — and beam-shift deflectors to carry the probe sideways while it's up there. Ten lines, three levels each. Progress is kept in `localStorage`; if that's unavailable the game still runs, it just won't remember.
+Picks settle on a completed dose-limited session or 30-second acquisition over a specimen that shipped with the game — see **Modes**. Every upgrade is a real technique, and each one moves only the parameter its physics actually moves:
 
-Fully rigged, those three take the probe from 117 to 163 px/s, from a 109px jump to a 203px one, and from clearing one 90px horizontal lattice gap to clearing two and a half. Rows are 120px apart vertically, giving jumps substantially more clearance beneath the row above. The scan field is a 175px-radius circle, chosen to keep approximately the same total coverage area after the row-spacing change. They're the only upgrades that change which routes exist rather than what a route costs.
+| Code | Technique | What it does in the game |
+|------|-----------|--------------------------|
+| 80 kV | Low-voltage column | Knock-on tolerance up — fully for carbon and anything lighter, barely for gold, which was never near its threshold |
+| GPU | Live GPU reconstruction | A half-converged column you leave keeps most of its phase |
+| DED | Direct electron detector | Higher DQE: each electron carries more information, so columns converge on fewer of them |
+| BLNK | Fast electrostatic blanker | Damage anneals faster inside the field |
+| FOV | Wide-field scan coils | A bigger scan field — which irradiates more columns at once |
+| CRYO | Cryogenic stage | Damps thermal drift, and slows radiolysis a little |
+| SPRS | Sparse scanning | Fewer electrons per second and less dose rate, but slower convergence — good for a dose budget, bad against a clock |
+| AUTO | Automated alignment | Ronchigram-based autofocus: a stage re-insertion costs 8 / 5 / 3 electrons instead of 12 |
+| SCAN | High-speed scan generator | The probe moves faster |
+| PZT | Piezo focal stage | Higher jumps (a jump is the probe leaving the specimen plane) |
+| SHFT | Beam-shift deflectors | More reach while airborne |
 
-On a stock instrument a solved reconstruction is reachable but tight — it leaves room for about three falls and not much sloppy routing. The rig is what makes it comfortable.
+Eleven lines, three levels each. Progress is kept in `localStorage`; if that's unavailable the game still runs, it just won't remember.
+
+A stock jump reaches 136px — one row up, rows being 120px apart, with about 16px to spare — and the piezo stage at level 3 takes it to 252px, two rows. The scan field is a 175px-radius circle, so riding one row phases the rows above and below it. SCAN, PZT and SHFT are the only upgrades that change which routes exist rather than what a route costs.
+
+On a stock instrument a solved reconstruction is reachable but tight: a route-following bot solves the carbon sheet for about 51 electrons with no falls, and every fall is twelve more. The rig is what makes it comfortable.
 
 ## The logbook
 
-Under the mode and specimen pickers, a board of your best runs — and what it ranks is the point of it.
+At the foot of the control page, a board of your best runs on the sample and mode you have chosen — and what it ranks is the point of it.
 
 Percent resolved is the wrong number to rank on. The win bar is 85%, a routed player clears it with budget to spare, and a board of 85 / 85 / 85 is not a board. So the bar stops being the score and becomes the entry: solving the lattice qualifies you, and **what it cost is the rank.** Each mode ranks the one thing it makes scarce, which is the same rule that makes the modes different from each other in the first place.
 
@@ -124,13 +155,15 @@ Percent resolved is the wrong number to rank on. The win bar is 85%, a routed pl
 
 There is always a cheaper route, so the board never tops out — which finally gives a player who knows the route something to do with the budget they had nothing left to spend on. The survey board is the hard one: every column has to be phased, and a column knocked out before you resolve it can never be resolved, so one careless dwell puts 100% out of reach for the rest of the run.
 
-Two rulesets, split on one boolean: **Stock column** — every upgrade line at zero — and **Any rig**. Stock is the only setting where two runs are the same experiment, so it is the board that means something; any rig is where a finished instrument gets to show what it can do. That makes **Reset upgrades** the door into the competition rather than housekeeping. There is deliberately no handicap: the upgrade steps are estimates, and a handicap built on untuned constants would be guesswork wearing a measurement's clothes.
+Two rulesets, split on one boolean: **No upgrades** — every upgrade line at zero — and **With upgrades**. A bare instrument is the only setting where two runs are the same experiment, so it is the board that means something; the other is where a finished one gets to show what it can do. That makes **Reset upgrades** the door into the competition rather than housekeeping. There is deliberately no handicap: the upgrade steps are estimates, and a handicap built on untuned constants would be guesswork wearing a measurement's clothes.
 
 Each entry carries the picture that run recovered rather than a number standing in for it — 152 bits of coverage, 19 bytes, redrawn against the specimen's own phase image. So the board is a wall of recovered reconstructions ranked by what they cost, which is the only shape a leaderboard can take in a game whose stated goal is seeing the image rather than filling a meter. It doubles as a consistency check: the bit count has to agree with the percentage the entry claims.
 
 Boards are keyed by a balance version. Three of the constants a score depends on are one-line changes a single playtest would settle, and when one moves every posted number stops being comparable — so entries under an older tuning are kept and stop being shown, rather than quietly ranked against runs they can't be compared to. Specimens you designed keep no board, on the same argument that keeps them from earning upgrades.
 
-It's local: your runs, in `localStorage` with the rest of your progress, with no server and no verification. A shared board on PtychoHub is designed but not built — see [`DESIGN.md`](DESIGN.md).
+Your own runs are local, in `localStorage` with the rest of your progress. Played inside **PtychoHub**, the logbook gets a **PtychoHub** tab: a **shared board**, everyone's best run per board, identified by their PtychoHub session — no name to type. A run that qualifies locally is posted there when it ends and the results screen says where it landed and who is just ahead. The server checks each run for internal consistency (the picture it claims has to match the percentage, the clock has to add up, the cost has to be physically reachable), which is a plausibility gate, not proof — see [`DESIGN.md`](DESIGN.md). Opened anywhere else, the shared board simply isn't there.
+
+**Medals** are fixed bars per sample and mode, shown as three pips on each sample card and named on the results. A session's are set against that sample's measured *par* — the cheapest set of rows that solves it, ridden end to end at full speed: bronze for solving it, silver for 2.2× par or better, gold for 1.5× par with nothing knocked out.
 
 ## Controls
 
@@ -139,11 +172,13 @@ It's local: your runs, in `localStorage` with the rest of your progress, with no
 | ← → / A D | Move |
 | Space / ↑ / W | Jump — coyote time and jump buffering are on, so it forgives near-misses |
 | Shift (hold) | Blank the beam: no dose spent, no resolving, atoms cool off |
-| Esc | Abandon the run and open the bench — mode, specimen, upgrades, report, logbook |
-| ? / H | Open the field guide — the illustrated tutorial |
-| Enter | End an open survey and read the report |
+| Esc / P | Pause — resume, restart, or go to the control page (which abandons the run) |
+| C | Control page, from the title, the pause card or the results |
+| ? / H | Open the field guide |
+| Enter | End an open survey and see the results |
+| 1 / 2 / 3 | Take one of the three upgrades on offer |
 | M | Mute / unmute |
-| R | Abandon the run and restart (earns no upgrade) |
+| R | Abandon the run and restart (earns no upgrade); play again, from the results |
 
 Blanking is the whole skill. Crossing ground you've already scanned costs nothing if the beam is off, so a good run is mostly about routing — not about moving fast.
 
@@ -155,17 +190,30 @@ Atomic mass isn't flavour text here. A single `vibrationFactor = √(m_C / m)` d
 - **how long a knocked-out atom survives** before it leaves its site for good — carbon is out in half a second, gold hangs on four times as long
 - **how far drifting atoms wobble** — a nod to Debye–Waller thermal motion
 
-Which means the level design falls out of the material rather than out of a difficulty knob.
+Which means the level design falls out of the material rather than out of a difficulty knob. Two more pieces of real damage physics ride on top of it:
+
+- **Holes grow.** An atom on the rim of a hole has lost neighbours, and an under-coordinated atom is displaced at a lower threshold (in graphene roughly 15 eV at an edge against 21 eV in the sheet). When a column leaves, the ones beside it take on that lower threshold — the dotted warm ring — which is why a hole in a real 2D crystal grows under the beam instead of sitting still.
+- **Columns are stacks.** A projected column can be more than one atom deep; MoS₂'s sulfur sites are two. The beam sputters them one at a time, so an S₂ column first thins to a monovacancy — smaller, dimmer, still standing — and only then goes.
 
 ## Specimens
 
-Five lattices ship with the game, chosen from the bench between sessions, and you can draw your own alongside them — see **Design your own specimen** below. The instrument you build carries across all of them; that's the point of having more than one, since a rig tuned on light carbon meets a heavy compound that punishes the same habits differently.
+Ten lattices ship with the game, ordered on the control page from first contact to hardest (Intro · Core · Advanced · Expert), plus the daily field, and you can draw your own alongside them — see **Design your own specimen** below. The instrument you build carries across all of them; that's the point of having more than one, since a rig tuned on light carbon meets a heavy compound that punishes the same habits differently.
+
+**Silicon [110]** — the textbook resolution test, and the first level: every site is a dumbbell, two columns 1.36 Å apart, turned to run along the scan so each pair fuses into one wide pad. Silicon takes half again carbon's dose, and the first stretch was scanned on an earlier pass — crossing it with the beam on buys nothing, which is blanking taught by the ground itself. One arsenic dopant hides a row down.
+
+**Hexagonal boron nitride** — boron and nitrogen alternating. Boron is lighter than carbon, so the beam takes it first, and holes grow; in real hBN they grow as triangles with nitrogen edges, and a few left by an earlier exposure are already there. A carbon substitution — a candidate single-photon emitter — is the field note.
+
+**MoS₂ monolayer** — after Jiang *et al.*, *Nature* 559, 343–349 (2018), DOI `10.1038/s41586-018-0298-5`, the electron ptychography that reached 0.39 Å on this lattice at 80 kV. Heavy molybdenum alternates with sulfur sites that are two atoms stacked in projection; about one in ten is already a monovacancy, and the beam makes more. The layout is illustrative, not a fit of that data.
+
+**Gold on amorphous carbon** — the specimen microscopes are calibrated on. The carbon film has no lattice: its sites are jittered, some are missing, and a few move, because a thin film under the beam really does drift. Three gold nanoparticles sit on it as fused benches of the heaviest atom in the game. Nothing about it is measured, and the daily field draws a new one.
+
+**LiCoO₂ cathode** — the layered battery cathode as the textbook R-3m projection: sturdy cobalt-oxide slabs, broken where an oxygen is missing, and between them the lithium — three electrons, almost no scattering, the faintest column in a phase image and the most fragile in the game (three quarters of carbon's dose). About a quarter of the lithium sites are empty, as in a charged cathode. Layout illustrative.
 
 **Doped 2D lattice** — synthetic. A carbon sheet with three substitutions hidden in it and four vacancies to jump. Even ground, even columns; what it costs you is dose, not footing.
 
 **Perovskite scandate** — measured, not invented. Traced off `obj_phase_roi_sum_Niter200.tiff`, a 277×277 px electron ptychography phase reconstruction at 200 iterations. 253 column peaks were located to sub-pixel precision and a lattice fitted through them, and what came back was a near-perfect square cell — a = 43.20 px, b = 42.98 px, interior angle 91.8° — with every site landing inside 0.012 of a cell edge. The 1.8° of shear is scan distortion, not crystallography.
 
-Its card links to Zhen Chen *et al.*, “Electron ptychography achieves atomic-resolution limits set by lattice vibrations,” *Science* 372, 826–831 (2021), DOI `10.1126/science.abg2533`.
+Its description links to Zhen Chen *et al.*, “Electron ptychography achieves atomic-resolution limits set by lattice vibrations,” *Science* 372, 826–831 (2021), DOI `10.1126/science.abg2533`.
 
 The cell contents are the textbook ABO₃ perovskite projection down a pseudo-cubic ⟨100⟩ axis:
 
@@ -204,13 +252,13 @@ That writes the full subpixel coordinate table, fit and shape measurements, a QA
 
 ## Design your own specimen
 
-The bench's Specimen section has a **＋ Design a specimen** slot next to the five shipped lattices. It opens a grid editor at the same 90×120 px horizontal/vertical pitch the real specimens run at: drag to paint columns, right-drag or **E** to erase, **1**–**6** to pick an element, **D** to make a column drift. Play it straight from the editor, and it plays under whichever mode is selected, on your current instrument.
+The last card on the shelf is **Design your own**. It opens a grid editor at the same 90×120 px horizontal/vertical pitch the real specimens run at: drag to paint columns, right-drag or **E** to erase, **1**–**6** to pick an element, **D** to make a column drift. Play it straight from the editor, and it plays under whichever mode is selected, on your current instrument. Clearing the grid or deleting a design takes two presses, because neither can be undone.
 
-Nothing about a lattice you drew is a special case in the engine. The designer emits exactly the atom array `scandate()` emits, so the hidden phase image, the fog, the opening survey scan, knock-on tolerance and the field notes all come along for free — that is what the `SPECIMENS` seam was for.
+Nothing about a lattice you drew is a special case in the engine. The designer emits exactly the atom array `scandate()` emits, so the hidden phase image, the opening survey scan, knock-on tolerance and the field notes all come along for free — that is what the `SAMPLES` seam was for.
 
 Element choice is the level design, the same way it is in the perovskite. Each palette entry carries the two numbers that matter: how wide a platform it makes, and how much dose it survives, both of which fall out of atomic mass. Oxygen is a 32 px pad at 1.2× carbon's tolerance — a tightrope that dies first. Gold is a 57 px pad at 4×, a bench you can stand on and think.
 
-**The editor knows your jump arc.** It walks the lattice you have drawn using the real constants the run flies on — `JUMP_VELOCITY`, gravity, the airborne speed your SCAN/PZT/SHFT levels actually give you — and rings in amber every column the probe could neither reach nor scan from the spawn. Which means the advice is not a guess about the game, it is the game solved for reachability, and it changes as your instrument does: a layout that is unplayable on a stock column opens up once the piezo stage is in. The footer quotes the numbers it is reasoning from — jump height, the gap it clears, the scan field, the lattice pitch.
+**The editor knows your jump arc.** It walks the lattice you have drawn using the real constants the run flies on — `JUMP_VELOCITY`, gravity, the airborne speed your SCAN/PZT/SHFT levels actually give you — and rings in dashed orange every column the probe could neither reach nor scan from the spawn. Which means the advice is not a guess about the game, it is the game solved for reachability, and it changes as your instrument does: a layout that is unplayable on a stock column opens up once the piezo stage is in. The footer says what your jump is worth in the grid's own units: how many rows up, and how many empty cells across.
 
 Alternate rows sit half a cell over, exactly the way the carbon sheet lays its rows out. Rows are now 120px apart, while resolved columns remain solid from every direction. Unresolved columns are still deliberately non-solid until the reconstruction converges—the central scan-before-you-can-stand mechanic.
 
@@ -218,7 +266,7 @@ Eight designs are kept, in `localStorage` alongside the rest of your progress.
 
 ## Swapping in more real data
 
-Specimens live in the `SPECIMENS` array behind a deliberate seam. Each one's `build()` emits an array of:
+Specimens live in the `SAMPLES` array behind a deliberate seam. Each one's `build()` emits an array of:
 
 ```js
 { x, y, element, intensity, r?, wobble?, note? }
@@ -228,11 +276,17 @@ Match that shape with any reconstruction export and it drops in without touching
 
 ## Look
 
-Everything on screen is meant to be the instrument, drawn. The probe is a real ray diagram — electrons stream down the illumination cone and converge on a focal spot ringed by its own Airy pattern, with the transmitted cone heading for the detector below. Unresolved sites are the same columns at a worse information limit — blurred and faint, pulling into focus and up in brightness as they converge, because that is what a reconstruction gaining data actually looks like. No progress bar: the image quality is the progress bar. Dose is an arc winding around a column toward knock-out. A raster line sweeps down the frame trailing a decaying glow, because this is a scanning microscope. Gold glows harder than carbon because heavier nuclei scatter harder.
+Everything on screen is meant to be the instrument, drawn. The probe is a ray diagram with a face: electrons come down a converging cone and end up in one bright drop at the focus, which stretches when it jumps, squashes when it lands, sleeps while the beam is blanked, and looks alarmed when it is about to break something. It is also the lamp. The pool of light around it is the scan field at its true radius, so its edge is a readable instrument.
 
-Colour carries one meaning each: hue is element identity, and anything warm means you are spending dose or destroying something. The scan-drift hazard is telegraphed in motion — a vertically biased ghost and a dashed vertical track — rather than by borrowing a colour that already means nitrogen.
+Behind the lattice, the sky is what the detector would be recording at that moment: the convergent-beam diffraction pattern of the columns under the probe, computed from where they actually are, with the overlapping discs ptychography works from sliding as you run. Blank the beam and the sky goes dark.
 
-Under it: cached sphere sprites, a quarter-res additive bloom pass, three parallax layers, a false-colour phase LUT with the bonding network baked into the hidden image, device-pixel scanlines, film grain, and a DPR-aware canvas so none of it is soft on a retina display. Still one file, still no dependencies.
+Unresolved sites are the same columns at a worse information limit — blurred, grey and not quite in place, pulling into focus and colour as they converge, because that is what a reconstruction gaining data actually looks like. No progress bar: the image quality is the progress bar, and the ledge on top of a column draws itself outward until the moment it can hold you. What you have recovered is drawn as a map, tinted by the elements in it, with contours of equal phase running between the columns. Dose is an arc winding around a column toward knock-out, and a column that goes is thrown down onto the detector, the way the beam was travelling. Columns are tied to their neighbours, so a landing dips the one you hit and ripples outward, and heavy atoms hardly answer.
+
+Colour carries one meaning each: hue is element identity, and anything warm means you are spending dose or destroying something. The scan-drift hazard is telegraphed in motion — the ghost wanders vertically, and the column rides a rail with a chevron at each end of its travel — rather than by borrowing a colour that already means nitrogen.
+
+The camera stands back to show the whole sample before your first key and after your last column, and follows the probe in between, at the same scale on every screen. If your system asks for reduced motion, the shake, the shimmer and the camera's sweeps are dropped.
+
+Under it: sprites baked once at the screen's own resolution, a quarter-res additive bloom pass, and a DPR-aware canvas so none of it is soft on a retina display. Still one file, still no dependencies.
 
 ## Sound
 
@@ -240,7 +294,7 @@ Synthesised at runtime — no samples, still one file. The only continuous sound
 
 ## Balance
 
-The tuning is measured rather than guessed, by driving the shipped game headlessly at a fixed timestep. Riding one row end to end converges half the lattice for 20 electrons; rows 1 and 4 together solve it for 33. That's the floor. A bot that actually has to jump spends about 90 and falls four times on the way, which is 48 electrons gone on re-alignment rather than on looking at anything — the scan report says so in as many words.
+The tuning is measured rather than guessed, by driving the shipped game headlessly at a fixed timestep. Riding one row end to end converges half the lattice for 20 electrons; rows 1 and 4 together solve it for 33. That's the floor. A bot that actually has to jump spends about 90 and falls four times on the way, which is 48 electrons gone on re-alignment rather than on looking at anything, which is why the results count your falls.
 
 Leaving the beam on costs roughly 30 percentage points and twenty destroyed columns against the same route played with blanking. That gap is the game.
 
